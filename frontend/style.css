@@ -1,0 +1,30 @@
+/* Custom styles on top of Tailwind if needed */
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #121212;
+}
+
+/* Grayscale filter for the source image preview (#23) */
+.grayscale {
+    filter: grayscale(100%);
+}
+
+/* Progress bar initial width */
+.w-0 {
+    width: 0%;
+}
+
+/* Scrollbar styles */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #1a1a1a;
+}
+::-webkit-scrollbar-thumb {
+    background: #404040;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #505050;
+}

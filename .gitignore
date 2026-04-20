@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+
+# Virtual environments
+venv/
+env/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# PyTorch checkpoints
+checkpoints/
+*.pth
+*.pt
+
+# Data (large files - keep structure, ignore content)
+data/train/*.jpg
+data/train/*.png
+data/train/*.jpeg
+data/val/*.jpg
+data/val/*.png
+data/val/*.jpeg
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+runs/

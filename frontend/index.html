@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Colorizer</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Pinned Tailwind CSS CDN version for stability -->
+    <script src="https://cdn.tailwindcss.com?v=3.4.1"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gray: {
+                            900: '#1a1a1a',
+                            800: '#2d2d2d',
+                            700: '#404040',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center py-10">
+
+    <!-- Hero Section -->
+    <header class="text-center mb-10">
+        <h1 class="text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600 mb-4">
+            AI Image Colorizer
+        </h1>
+        <p class="text-gray-400 text-lg">Bring your black & white photos to life with Deep Learning.</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-6xl px-4">
+        
+        <!-- Upload Section -->
+        <div id="drop-zone" class="border-2 border-dashed border-gray-600 rounded-xl p-10 text-center cursor-pointer hover:border-purple-500 transition-colors bg-gray-800 mb-10">
+            <input type="file" id="file-input" class="hidden" accept="image/*" aria-label="Upload an image to colorize">
+            <div class="flex flex-col items-center">
+                <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+                <p class="text-xl font-semibold mb-2">Drag & Drop or Click to Upload</p>
+                <p class="text-sm text-gray-500">Supports JPG, PNG, BMP, TIFF, WebP (max 10 MB)</p>
+            </div>
+        </div>
+
+        <!-- File info banner (shown after upload) -->
+        <div id="file-info" class="hidden mb-6 p-3 rounded-lg bg-gray-800 text-sm text-gray-400 text-center"></div>
+
+        <!-- Comparison Section -->
+        <div id="comparison-container" class="hidden grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+            
+            <!-- Source Image (shown as grayscale) -->
+            <div class="bg-gray-800 rounded-xl p-4 shadow-lg flex flex-col items-center">
+                <h3 class="text-xl font-bold mb-4 text-gray-300">Original (Grayscale)</h3>
+                <div class="relative w-full h-80 rounded-lg overflow-hidden flex items-center justify-center bg-black">
+                    <img id="source-image" class="max-w-full max-h-full object-contain grayscale" src="" alt="Source">
+                </div>
+            </div>
+
+            <!-- Result Image -->
+            <div class="bg-gray-800 rounded-xl p-4 shadow-lg flex flex-col items-center">
+                <h3 class="text-xl font-bold mb-4 text-gray-300 flex items-center">
+                    Colorized Result
+                    <span id="loading-spinner" class="hidden ml-3">
+                        <svg class="animate-spin h-5 w-5 text-purple-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </span>
+                </h3>
+                <div class="relative w-full h-80 rounded-lg overflow-hidden flex items-center justify-center bg-black">
+                    <img id="result-image" class="hidden max-w-full max-h-full object-contain" src="" alt="Result">
+                    <div id="placeholder-result" class="text-gray-600 flex flex-col items-center">
+                        <svg class="w-10 h-10 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>Result will appear here</span>
+                    </div>
+                    <!-- Progress bar (shown during colorization) -->
+                    <div id="progress-container" class="hidden absolute bottom-0 left-0 right-0 p-2">
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div id="progress-bar" class="bg-gradient-to-r from-purple-500 to-pink-600 h-2 rounded-full transition-all duration-300 w-0"></div>
+                        </div>
+                        <p id="progress-text" class="text-xs text-gray-400 text-center mt-1">Processing...</p>
+                    </div>
+                </div>
+                <a id="download-link" href="#" class="hidden mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700">
+                    Download
+                </a>
+            </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="text-center">
+            <button id="colorize-btn" class="hidden px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full text-xl font-bold hover:shadow-lg hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                Colorize Image
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="mt-20 text-gray-500 text-sm">
+        Powered by PyTorch & GANs
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
